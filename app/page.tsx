@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { useEffect, useState, useRef } from "react";
 import {
   ChevronDown,
@@ -10,11 +12,12 @@ import {
   ArrowRight,
   Menu,
   X,
+  Star,
+  Award,
+  Users,
+  BookOpen,
+  Sparkles,
 } from "lucide-react";
-import Link from "next/link";
-
-// NOTE: I intentionally avoided external shadcn imports to prevent "Cannot find module" errors.
-// This file defines small, accessible Button and Card primitives that match the look & feel.
 
 function Button({
   children,
@@ -29,7 +32,7 @@ function Button({
     <button
       {...props}
       className={
-        "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm transition duration-200 disabled:opacity-60 " +
+        "inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold shadow-lg transition-all duration-300 disabled:opacity-60 hover:shadow-xl hover:scale-105 active:scale-95 " +
         className
       }>
       {children}
@@ -50,7 +53,7 @@ function Card({
     <div
       {...props}
       className={
-        "rounded-xl border border-transparent bg-white shadow-sm p-4 " +
+        "rounded-2xl border border-gray-100 bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-2xl transition-all duration-500 p-6 hover:-translate-y-2 " +
         className
       }>
       {children}
@@ -59,10 +62,10 @@ function Card({
 }
 
 export default function HomePage() {
+  const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeId, setActiveId] = useState("beranda");
-  const sectionsRef = useRef<Record<string, HTMLElement | null>>({});
 
   const NAV_ITEMS = [
     { id: "beranda", label: "Beranda" },
@@ -77,7 +80,6 @@ export default function HomePage() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
 
-      // determine active section (simple approach based on offset)
       let current = "beranda";
       NAV_ITEMS.forEach((s) => {
         const el = document.getElementById(s.id);
@@ -98,7 +100,7 @@ export default function HomePage() {
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
-    const headerOffset = 84; // approximate header height
+    const headerOffset = 84;
     const elementPosition = el.getBoundingClientRect().top + window.scrollY;
     const offsetPosition = elementPosition - headerOffset;
     window.scrollTo({ top: offsetPosition, behavior: "smooth" });
@@ -111,35 +113,38 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen scroll-smooth bg-background text-foreground">
+    <div className="min-h-screen scroll-smooth bg-linear-to-br from-blue-50 via-purple-50 to-pink-50 text-gray-900">
       {/* NAVIGATION */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-200 ${
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? "bg-white/80 backdrop-blur-md shadow-sm"
+            ? "bg-white/90 backdrop-blur-xl shadow-xl"
             : "bg-transparent"
         }`}>
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-linear-to-br from-blue-600 to-sky-400 flex items-center justify-center">
-              <span className="text-white font-bold">Img</span>
+            <div className="w-12 h-12 rounded-xl bg-linear-to-br from-indigo-600 via-purple-600 to-pink-600 flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110">
+              <Sparkles className="text-white" size={20} />
             </div>
             <div className="hidden sm:block">
-              <h1 className="font-bold text-blue-600">SD IT Baitul Ihsan</h1>
+              <h1 className="font-bold text-lg bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                SD IT Baitul Ihsan
+              </h1>
+              <p className="text-xs text-gray-500">Generasi Qur'ani & Cerdas</p>
             </div>
           </div>
 
           {/* Desktop menu */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden md:flex items-center gap-1">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={(e) => handleNavClick(e, item.id)}
-                className={`text-sm font-medium transition duration-150 ${
+                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 ${
                   activeId === item.id
-                    ? "text-blue-600"
-                    : "text-foreground/90 hover:text-blue-600"
+                    ? "bg-linear-to-r from-indigo-600 to-purple-600 text-white shadow-lg"
+                    : "text-gray-700 hover:bg-gray-100"
                 }`}>
                 {item.label}
               </a>
@@ -147,35 +152,37 @@ export default function HomePage() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link
-              href="/ppdb"
-              className="inline-flex items-center gap-2 rounded-md px-4 py-2 bg-linear-to-r from-indigo-600 to-purple-600 text-white shadow">
+            <Button
+              onClick={() => router.push("/ppdb")}
+              className="bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 text-white border-0">
               Daftar Sekarang
               <ArrowRight size={16} />
-            </Link>
+            </Button>
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition">
+              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
           </div>
         </div>
 
         {/* Mobile menu */}
         {isMenuOpen && (
-          <div className="md:hidden bg-white border-t border-border">
-            <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3">
+          <div className="md:hidden bg-white/95 backdrop-blur-xl border-t border-gray-200 shadow-xl">
+            <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-2">
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
                   onClick={(e) => handleNavClick(e, item.id)}
-                  className="text-sm font-medium text-foreground/90 hover:text-blue-600">
+                  className={`px-4 py-3 rounded-lg text-sm font-semibold transition ${
+                    activeId === item.id
+                      ? "bg-linear-to-r from-indigo-600 to-purple-600 text-white"
+                      : "hover:bg-gray-100"
+                  }`}>
                   {item.label}
                 </a>
               ))}
-
-              <Link
-                href="/ppdb"
-                className="inline-flex items-center gap-2 rounded-md px-4 py-2 bg-linear-to-r from-indigo-600 to-purple-600 text-white shadow">
-                Daftar Sekarang
-                <ArrowRight size={16} />
-              </Link>
             </div>
           </div>
         )}
@@ -185,126 +192,164 @@ export default function HomePage() {
       <main className="pt-20">
         <section
           id="beranda"
-          className="relative min-h-[80vh] flex items-center">
+          className="relative min-h-screen flex items-center overflow-hidden">
+          {/* Animated background elements */}
           <div className="absolute inset-0 -z-10">
-            <div className="absolute right-0 top-0 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
-            <div className="absolute left-0 bottom-0 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl" />
+            <div className="absolute right-0 top-0 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl animate-pulse" />
+            <div className="absolute left-0 bottom-0 w-96 h-96 bg-indigo-400/20 rounded-full blur-3xl animate-pulse delay-1000" />
+            <div className="absolute left-1/2 top-1/2 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl animate-pulse delay-2000" />
           </div>
 
-          <div className="max-w-7xl mx-auto px-4 md:px-6 grid md:grid-cols-2 gap-8 items-center">
-            <div>
-              <div className="inline-block mb-4 px-3 py-1 bg-secondary/20 rounded-full">
-                <p className="text-2xl font-semibold text-blue-600">
-                  📋 Pendaftaran Terbuka
+          <div className="max-w-7xl mx-auto px-4 md:px-6 grid md:grid-cols-2 gap-12 items-center">
+            <div className="space-y-6 animate-fade-in">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-linear-to-r from-indigo-100 to-purple-100 rounded-full border border-indigo-200 shadow-sm">
+                <Star
+                  className="text-indigo-600"
+                  size={16}
+                  fill="currentColor"
+                />
+                <p className="text-sm font-semibold bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  📋 Pendaftaran Dibuka 2025
                 </p>
               </div>
 
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold mb-6">
-                Penerimaan Peserta Didik Baru
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
+                <span className="bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                  Penerimaan
+                </span>
+                <br />
+                <span className="text-gray-900">Peserta Didik Baru</span>
               </h1>
 
-              <p className="text-lg text-gray-500 max-w-lg mb-6">
+              <p className="text-lg text-gray-600 max-w-lg leading-relaxed">
                 Bergabunglah dengan SDIT Baitul Ihsan — sekolah Islam terpadu
                 dengan kurikulum Qur'ani, akademik unggul dan pembentukan
-                karakter islami.
+                karakter islami yang cemerlang.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-3 mb-8">
-                <Link
-                  href="/ppdb"
-                  className="inline-flex items-center gap-2 rounded-md px-4 py-2 bg-linear-to-r from-indigo-600 to-purple-600 text-white shadow">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button
+                  onClick={() => router.push("/ppdb")}
+                  className="bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 text-white border-0">
                   Daftar Sekarang
                   <ArrowRight size={16} />
-                </Link>
-                <Button
-                  className="border border-primary text-blue-600 bg-transparent"
-                  onClick={() => {
-                    // example: trigger brochures download or open modal
-                    const link = document.createElement("a");
-                    link.href = "/brosur.pdf";
-                    link.target = "_blank";
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                  }}>
+                </Button>
+                <Button className="border-2 border-indigo-600 text-indigo-600 bg-white hover:bg-indigo-50">
+                  <BookOpen size={20} />
                   Download Brosur
                 </Button>
               </div>
 
-              <div className="flex gap-8 text-sm">
-                <div>
-                  <p className="font-bold text-blue-600 text-2xl">500+</p>
-                  <p className="text-gray-500">Siswa Aktif</p>
-                </div>
-                <div>
-                  <p className="font-bold text-blue-600 text-2xl">15+</p>
-                  <p className="text-gray-500">Tahun Berdiri</p>
-                </div>
-                <div>
-                  <p className="font-bold text-blue-600 text-2xl">100%</p>
-                  <p className="text-gray-500">Lulusan Lanjut</p>
-                </div>
+              <div className="grid grid-cols-3 gap-6 pt-6">
+                {[
+                  { num: "500+", label: "Siswa Aktif", icon: Users },
+                  { num: "15+", label: "Tahun Berdiri", icon: Award },
+                  { num: "100%", label: "Lulusan Lanjut", icon: Star },
+                ].map((stat, i) => (
+                  <div key={i} className="text-center space-y-2">
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-linear-to-br from-indigo-100 to-purple-100 mb-2">
+                      <stat.icon className="text-indigo-600" size={20} />
+                    </div>
+                    <p className="font-bold text-3xl bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                      {stat.num}
+                    </p>
+                    <p className="text-sm text-gray-600">{stat.label}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="rounded-2xl overflow-hidden h-72 md:h-[420px] bg-muted">
-              <img
-                src="/islamic-school-students-learning-together-in-moder.jpg"
-                alt="Siswa"
-                className="w-full h-full object-cover"
-              />
+            <div className="relative group">
+              <div className="absolute inset-0 bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-3xl blur-2xl opacity-30 group-hover:opacity-40 transition duration-500" />
+              <div className="relative rounded-3xl overflow-hidden h-[500px] shadow-2xl transform group-hover:scale-105 transition duration-500">
+                <img
+                  src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800"
+                  alt="Students"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
+              </div>
             </div>
           </div>
         </section>
 
         {/* PROFIL (Visi & Misi) */}
-        <section id="profil" className="py-20 bg-white border-t border-border">
-          <div className="max-w-7xl mx-auto px-4 md:px-6">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-semibold mb-2">
-                Visi & Misi
+        <section id="profil" className="py-24 relative">
+          <div className="absolute inset-0 bg-white/60 backdrop-blur-sm" />
+          <div className="max-w-7xl mx-auto px-4 md:px-6 relative">
+            <div className="text-center mb-16 space-y-4">
+              <h2 className="text-4xl md:text-5xl font-bold">
+                <span className="bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  Visi & Misi
+                </span>
               </h2>
-              <div className="w-16 h-1 bg-gradient-accent mx-auto rounded-full" />
+              <p className="text-gray-600 max-w-2xl mx-auto">
+                Komitmen kami dalam membentuk generasi unggul
+              </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
-              <Card className="p-6">
-                <div className="w-12 h-12 rounded-lg bg-blue-600/10 flex items-center justify-center mb-4">
-                  👁️
+            <div className="grid md:grid-cols-2 gap-8">
+              <Card className="group">
+                <div className="flex items-start gap-4">
+                  <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-3xl shadow-lg group-hover:scale-110 transition duration-300">
+                    👁️
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-2xl font-bold bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-3">
+                      Visi
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      Menjadi lembaga pendidikan Islam terpadu yang menghasilkan
+                      generasi Qur'ani, cerdas, beriman, dan berakhlak mulia
+                      serta siap menghadapi tantangan zaman.
+                    </p>
+                  </div>
                 </div>
-                <h3 className="text-xl font-bold text-blue-600 mb-2">Visi</h3>
-                <p className="text-gray-500">
-                  Menjadi lembaga pendidikan Islam terpadu yang menghasilkan
-                  generasi Qur'ani, cerdas, beriman, dan berakhlak mulia serta
-                  siap menghadapi tantangan zaman.
-                </p>
               </Card>
 
-              <Card className="p-6">
-                <div className="w-12 h-12 rounded-lg bg-secondary/10 flex items-center justify-center mb-4">
-                  🎯
+              <Card className="group">
+                <div className="flex items-start gap-4">
+                  <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-purple-500 to-pink-600 flex items-center justify-center text-3xl shadow-lg group-hover:scale-110 transition duration-300">
+                    🎯
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-3">
+                      Misi
+                    </h3>
+                    <ul className="space-y-3 text-gray-600">
+                      <li className="flex items-start gap-2">
+                        <span className="text-purple-600 font-bold">✓</span>
+                        <span>Menguatkan hafalan dan pemahaman Al-Qur'an</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-purple-600 font-bold">✓</span>
+                        <span>
+                          Mengembangkan akademik dengan standar nasional
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-purple-600 font-bold">✓</span>
+                        <span>Membangun karakter dan kepribadian islami</span>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
-                <h3 className="text-xl font-bold text-blue-600 mb-2">Misi</h3>
-                <ul className="space-y-3 text-gray-500">
-                  <li>• Menguatkan hafalan dan pemahaman Al-Qur'an</li>
-                  <li>• Mengembangkan akademik dengan standar nasional</li>
-                  <li>• Membangun karakter dan kepribadian islami</li>
-                </ul>
               </Card>
             </div>
           </div>
         </section>
 
         {/* KEUNGGULAN */}
-        <section id="program" className="py-20">
+        <section id="program" className="py-24">
           <div className="max-w-7xl mx-auto px-4 md:px-6">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-semibold mb-2">
-                Keunggulan Sekolah
+            <div className="text-center mb-16 space-y-4">
+              <h2 className="text-4xl md:text-5xl font-bold">
+                <span className="bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  Keunggulan Sekolah
+                </span>
               </h2>
-              <p className="text-gray-500">
-                Kami menawarkan program pendidikan terbaik untuk masa depan
-                cemerlang
+              <p className="text-gray-600 max-w-2xl mx-auto">
+                Program pendidikan terbaik untuk masa depan cemerlang
               </p>
             </div>
 
@@ -312,39 +357,50 @@ export default function HomePage() {
               {[
                 {
                   icon: "📖",
+                  gradient: "from-blue-500 to-cyan-500",
                   title: "Penguatan Tahfidz",
                   desc: "Program hafalan Qur'an dengan metode terpadu",
                 },
                 {
                   icon: "🧮",
+                  gradient: "from-purple-500 to-pink-500",
                   title: "Akademik Unggul",
                   desc: "Kurikulum terpadu dengan standar internasional",
                 },
                 {
                   icon: "👨‍🏫",
+                  gradient: "from-indigo-500 to-purple-500",
                   title: "Guru Profesional",
                   desc: "Pendidik bersertifikat dan berpengalaman",
                 },
                 {
                   icon: "⭐",
+                  gradient: "from-orange-500 to-red-500",
                   title: "Pembiasaan Adab",
                   desc: "Pembentukan kepribadian islami sejak dini",
                 },
                 {
                   icon: "🏫",
+                  gradient: "from-green-500 to-emerald-500",
                   title: "Fasilitas Lengkap",
                   desc: "Sarana dan prasarana modern dan nyaman",
                 },
                 {
                   icon: "🌱",
+                  gradient: "from-teal-500 to-cyan-500",
                   title: "Lingkungan Aman",
                   desc: "Kampus yang asri, aman, dan kondusif",
                 },
               ].map((it, idx) => (
-                <Card key={idx} className="text-center p-6">
-                  <div className="text-4xl mb-3">{it.icon}</div>
-                  <h3 className="font-bold mb-2">{it.title}</h3>
-                  <p className="text-gray-500 text-sm">{it.desc}</p>
+                <Card key={idx} className="text-center group">
+                  <div
+                    className={`w-20 h-20 mx-auto mb-4 rounded-2xl bg-linear-to-br ${it.gradient} flex items-center justify-center text-4xl shadow-lg group-hover:scale-110 transition duration-300`}>
+                    {it.icon}
+                  </div>
+                  <h3 className="font-bold text-xl mb-2 text-gray-900">
+                    {it.title}
+                  </h3>
+                  <p className="text-gray-600">{it.desc}</p>
                 </Card>
               ))}
             </div>
@@ -354,41 +410,36 @@ export default function HomePage() {
         {/* FASILITAS */}
         <section
           id="fasilitas"
-          className="py-20 bg-white border-y border-border">
+          className="py-24 relative bg-white/60 backdrop-blur-sm">
           <div className="max-w-7xl mx-auto px-4 md:px-6">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-semibold mb-2">
-                Fasilitas Sekolah
+            <div className="text-center mb-16 space-y-4">
+              <h2 className="text-4xl md:text-5xl font-bold">
+                <span className="bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  Fasilitas Sekolah
+                </span>
               </h2>
             </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
-                {
-                  title: "Ruang Kelas Modern",
-                  image: "/modern-tech-classroom.png",
-                },
-                {
-                  title: "Lapangan Olahraga",
-                  image: "/sports-field-outdoor.jpg",
-                },
-                { title: "Perpustakaan", image: "/modern-library.png" },
-                { title: "Laboratorium", image: "/science-laboratory.png" },
-                { title: "Masjid Sekolah", image: "/mosque-prayer-hall.png" },
-                { title: "Ruang Tahfidz", image: "/quran-study-room.jpg" },
+                { title: "Ruang Kelas Modern", img: "🏫" },
+                { title: "Lapangan Olahraga", img: "⚽" },
+                { title: "Perpustakaan", img: "📚" },
+                { title: "Laboratorium", img: "🔬" },
+                { title: "Masjid Sekolah", img: "🕌" },
+                { title: "Ruang Tahfidz", img: "📖" },
               ].map((f, i) => (
                 <div
                   key={i}
-                  className="group rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer">
-                  <div className="relative h-48 bg-muted">
-                    <img
-                      src={f.image}
-                      alt={f.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-blue-600/40 to-transparent flex items-end p-4">
-                      <h3 className="text-white font-bold">{f.title}</h3>
+                  className="group relative rounded-2xl overflow-hidden h-64 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
+                  <div className="absolute inset-0 bg-linear-to-br from-indigo-600 via-purple-600 to-pink-600 opacity-80 group-hover:opacity-90 transition" />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-6">
+                    <div className="text-6xl mb-4 transform group-hover:scale-125 transition duration-500">
+                      {f.img}
                     </div>
+                    <h3 className="text-2xl font-bold text-center">
+                      {f.title}
+                    </h3>
                   </div>
                 </div>
               ))}
@@ -397,11 +448,13 @@ export default function HomePage() {
         </section>
 
         {/* PPDB TIMELINE */}
-        <section id="ppdb" className="py-20">
+        <section id="ppdb" className="py-24">
           <div className="max-w-7xl mx-auto px-4 md:px-6">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-semibold mb-2">
-                Jadwal PPDB
+            <div className="text-center mb-16 space-y-4">
+              <h2 className="text-4xl md:text-5xl font-bold">
+                <span className="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  Jadwal PPDB
+                </span>
               </h2>
             </div>
 
@@ -411,45 +464,53 @@ export default function HomePage() {
                   date: "Januari - Februari",
                   title: "Pembukaan Pendaftaran",
                   desc: "Pendaftaran siswa baru dibuka",
+                  color: "from-blue-500 to-cyan-500",
                 },
                 {
                   date: "Februari - Maret",
                   title: "Observasi Anak",
                   desc: "Proses observasi karakter dan kemampuan calon siswa",
+                  color: "from-purple-500 to-pink-500",
                 },
                 {
                   date: "Maret - April",
                   title: "Wawancara Orang Tua",
                   desc: "Sesi wawancara dengan orang tua",
+                  color: "from-indigo-500 to-purple-500",
                 },
                 {
                   date: "April",
                   title: "Pengumuman Hasil",
                   desc: "Pengumuman hasil seleksi",
+                  color: "from-orange-500 to-red-500",
                 },
                 {
                   date: "Mei - Juni",
                   title: "Daftar Ulang",
                   desc: "Daftar ulang dan persiapan tahun ajaran baru",
+                  color: "from-green-500 to-emerald-500",
                 },
               ].map((s, idx) => (
-                <div key={idx} className="flex gap-6 mb-8 relative">
+                <div key={idx} className="flex gap-6 mb-8 relative group">
                   {idx !== 4 && (
-                    <div className="absolute left-6 top-12 bottom-0 w-1 bg-linear-to-b from-blue-600 to-sky-400/50" />
+                    <div className="absolute left-8 top-16 bottom-0 w-0.5 bg-gradient-to-b from-indigo-300 to-purple-300" />
                   )}
 
-                  <div className="shrink-0">
-                    <div className="w-12 h-12 rounded-full bg-gradient-accent flex items-center justify-center text-white font-bold relative z-10">
+                  <div className="shrink-0 relative z-10">
+                    <div
+                      className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${s.color} flex items-center justify-center text-white font-bold text-xl shadow-lg group-hover:scale-110 transition duration-300`}>
                       {idx + 1}
                     </div>
                   </div>
 
-                  <Card className="flex-1 p-4">
-                    <p className="text-sm font-bold text-secondary">{s.date}</p>
-                    <h3 className="text-lg font-bold text-blue-600">
+                  <Card className="flex-1">
+                    <p className="text-sm font-bold text-indigo-600 mb-1">
+                      {s.date}
+                    </p>
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">
                       {s.title}
                     </h3>
-                    <p className="text-gray-500 text-sm">{s.desc}</p>
+                    <p className="text-gray-600">{s.desc}</p>
                   </Card>
                 </div>
               ))}
@@ -458,11 +519,13 @@ export default function HomePage() {
         </section>
 
         {/* TESTIMONIALS */}
-        <section className="py-20 bg-white border-t border-border">
+        <section className="py-24 bg-white/60 backdrop-blur-sm">
           <div className="max-w-7xl mx-auto px-4 md:px-6">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-semibold mb-2">
-                Testimoni Orang Tua
+            <div className="text-center mb-16 space-y-4">
+              <h2 className="text-4xl md:text-5xl font-bold">
+                <span className="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  Testimoni Orang Tua
+                </span>
               </h2>
             </div>
 
@@ -472,27 +535,40 @@ export default function HomePage() {
                   name: "Ibu Siti Nurhaliza",
                   role: "Orang Tua Siswa",
                   text: "Alhamdulillah, putra saya berkembang sangat baik di SDIT Baitul Ihsan.",
+                  avatar: "👩",
                 },
                 {
                   name: "Pak Ahmad Rafiq",
                   role: "Orang Tua Siswa",
                   text: "Fasilitas lengkap dan guru-guru yang profesional.",
+                  avatar: "👨",
                 },
                 {
                   name: "Ibu Hana Wijaya",
                   role: "Orang Tua Siswa",
                   text: "Anak saya lebih tertarik belajar dan hafal Qur'an.",
+                  avatar: "👩",
                 },
               ].map((t, i) => (
-                <Card key={i} className="p-6">
-                  <div className="flex gap-1 mb-4 text-secondary">
+                <Card key={i} className="relative">
+                  <div className="absolute -top-4 -right-4 w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white text-2xl shadow-lg">
+                    "
+                  </div>
+                  <div className="flex gap-1 mb-4 text-yellow-400">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <span key={i}>★</span>
+                      <Star key={i} size={18} fill="currentColor" />
                     ))}
                   </div>
-                  <p className="italic mb-4">"{t.text}"</p>
-                  <p className="font-bold">{t.name}</p>
-                  <p className="text-sm text-gray-500">{t.role}</p>
+                  <p className="italic text-gray-600 mb-6">"{t.text}"</p>
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl">
+                      {t.avatar}
+                    </div>
+                    <div>
+                      <p className="font-bold text-gray-900">{t.name}</p>
+                      <p className="text-sm text-gray-500">{t.role}</p>
+                    </div>
+                  </div>
                 </Card>
               ))}
             </div>
@@ -500,10 +576,14 @@ export default function HomePage() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="py-20">
+        <section id="faq" className="py-24">
           <div className="max-w-3xl mx-auto px-4 md:px-6">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl md:text-4xl font-semibold">FAQ PPDB</h2>
+            <div className="text-center mb-12 space-y-4">
+              <h2 className="text-4xl md:text-5xl font-bold">
+                <span className="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  FAQ PPDB
+                </span>
+              </h2>
             </div>
 
             <div className="space-y-4">
@@ -532,53 +612,55 @@ export default function HomePage() {
         </section>
 
         {/* CTA */}
-        <section className="py-20">
-          <div className="max-w-4xl mx-auto px-4 md:px-6 text-center">
-            <h2 className="text-3xl md:text-4xl font-semibold mb-3">
+        <section className="py-24 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600" />
+          <div className="absolute inset-0 bg-black/20" />
+
+          <div className="max-w-4xl mx-auto px-4 md:px-6 text-center relative z-10">
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
               Siap Bergabung?
             </h2>
-            <p className="text-gray-500 mb-6">
+            <p className="text-xl text-white/90 mb-8">
               Daftarkan anak Anda sekarang dan jadilah bagian dari keluarga
               besar SDIT Baitul Ihsan
             </p>
-            <Link
-              href="/ppdb"
-              className="inline-flex items-center gap-2 rounded-md px-4 py-2 bg-linear-to-r from-indigo-600 to-purple-600 text-white shadow">
+            <Button
+              onClick={() => router.push("/ppdb")}
+              className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white border-0">
               Daftar Sekarang
               <ArrowRight size={16} />
-            </Link>
+            </Button>
           </div>
         </section>
 
         {/* FOOTER */}
-        <footer
-          id="kontak"
-          className="bg-blue-600 text-blue-600-foreground py-12">
+        <footer id="kontak" className="bg-gray-900 text-white py-16">
           <div className="max-w-7xl mx-auto px-4 md:px-6">
-            <div className="grid md:grid-cols-4 gap-6 mb-8">
+            <div className="grid md:grid-cols-4 gap-8 mb-12">
               <div>
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center">
-                    BI
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                    <Sparkles size={20} />
                   </div>
                   <div>
-                    <h3 className="font-bold">Baitul Ihsan</h3>
-                    <p className="text-xs">SDIT</p>
+                    <h3 className="font-bold text-lg">Baitul Ihsan</h3>
+                    <p className="text-xs text-gray-400">SDIT</p>
                   </div>
                 </div>
-                <p className="text-sm">
+                <p className="text-sm text-gray-400">
                   Membangun Generasi Qur'ani, Cerdas, dan Berakhlak Mulia
                 </p>
               </div>
 
               <div>
-                <h4 className="font-bold mb-2">Navigasi</h4>
-                <ul className="space-y-2 text-sm">
+                <h4 className="font-bold mb-4">Navigasi</h4>
+                <ul className="space-y-2 text-sm text-gray-400">
                   {["Beranda", "Profil", "Program", "Fasilitas"].map((l) => (
                     <li key={l}>
                       <a
                         href={`#${l.toLowerCase()}`}
-                        onClick={(e) => handleNavClick(e, l.toLowerCase())}>
+                        onClick={(e) => handleNavClick(e, l.toLowerCase())}
+                        className="hover:text-white transition">
                         {l}
                       </a>
                     </li>
@@ -587,20 +669,29 @@ export default function HomePage() {
               </div>
 
               <div>
-                <h4 className="font-bold mb-2">PPDB</h4>
-                <ul className="space-y-2 text-sm">
+                <h4 className="font-bold mb-4">PPDB</h4>
+                <ul className="space-y-2 text-sm text-gray-400">
                   <li>
-                    <a href="#ppdb" onClick={(e) => handleNavClick(e, "ppdb")}>
+                    <a
+                      href="#ppdb"
+                      onClick={(e) => handleNavClick(e, "ppdb")}
+                      className="hover:text-white transition">
                       Pendaftaran
                     </a>
                   </li>
                   <li>
-                    <a href="#ppdb" onClick={(e) => handleNavClick(e, "ppdb")}>
+                    <a
+                      href="#ppdb"
+                      onClick={(e) => handleNavClick(e, "ppdb")}
+                      className="hover:text-white transition">
                       Jadwal
                     </a>
                   </li>
                   <li>
-                    <a href="#faq" onClick={(e) => handleNavClick(e, "faq")}>
+                    <a
+                      href="#faq"
+                      onClick={(e) => handleNavClick(e, "faq")}
+                      className="hover:text-white transition">
                       FAQ
                     </a>
                   </li>
@@ -608,8 +699,8 @@ export default function HomePage() {
               </div>
 
               <div>
-                <h4 className="font-bold mb-2">Hubungi Kami</h4>
-                <ul className="space-y-2 text-sm">
+                <h4 className="font-bold mb-4">Hubungi Kami</h4>
+                <ul className="space-y-3 text-sm text-gray-400">
                   <li className="flex gap-2 items-center">
                     <Phone size={14} /> <span>(021) 1234-5678</span>
                   </li>
@@ -626,12 +717,18 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="border-t border-white/20 pt-4 text-sm flex flex-col md:flex-row justify-between gap-4">
+            <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between gap-4 text-sm text-gray-400">
               <p>&copy; 2025 SDIT Baitul Ihsan. Semua hak dilindungi.</p>
-              <div className="flex gap-4">
-                <a href="#">Facebook</a>
-                <a href="#">Instagram</a>
-                <a href="#">WhatsApp</a>
+              <div className="flex gap-6">
+                <a href="#" className="hover:text-white transition">
+                  Facebook
+                </a>
+                <a href="#" className="hover:text-white transition">
+                  Instagram
+                </a>
+                <a href="#" className="hover:text-white transition">
+                  WhatsApp
+                </a>
               </div>
             </div>
           </div>
@@ -641,23 +738,19 @@ export default function HomePage() {
   );
 }
 
-/* Small FAQCard component placed after export to keep file organized */
 function FAQCard({ question, answer }: { question: string; answer: string }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <Card onClick={() => setIsOpen((s) => !s)} className="cursor-pointer">
       <div className="flex items-center justify-between">
-        <div className="font-medium">{question}</div>
+        <div className="font-semibold text-gray-900">{question}</div>
         <ChevronDown
-          className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`transition-transform text-indigo-600 ${
+            isOpen ? "rotate-180" : ""
+          }`}
         />
       </div>
-      {isOpen && <p className="mt-3 text-gray-500">{answer}</p>}
+      {isOpen && <p className="mt-4 text-gray-600 leading-relaxed">{answer}</p>}
     </Card>
   );
-}
-
-/* small alias so the previous FAQItem usage still works in user's code */
-function FAQItem(props: any) {
-  return <FAQCard {...props} />;
 }
